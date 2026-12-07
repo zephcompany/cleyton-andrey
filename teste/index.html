@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="liberado">
+<html lang="pt-BR">
 <!-- deploy automático ativo -->
 <head>
 <meta charset="utf-8">
@@ -458,6 +458,29 @@ html:not(.liberado) .dl{display:none!important}
 </section>
 
 <div class="peek" id="peek" aria-hidden="true"><img src="../assets/topico1.jpg" alt=""><img src="../assets/topico2.jpg" alt=""><img src="../assets/topico3.jpg" alt=""><img src="../assets/topico4.jpg" alt=""></div>
+
+<!-- Delay: o vturb mostra este marcador quando o vídeo chega no tempo abaixo, e a página libera o resto -->
+<i class="esconder" id="libera"></i>
+<script>
+(function(){
+  var DELAY_SEGUNDOS = 240; // 4 minutos
+  var raiz = document.documentElement, marca = document.getElementById('libera');
+  function liberar(){
+    if (raiz.classList.contains('liberado')) return;
+    raiz.classList.add('liberado');
+    window.dispatchEvent(new Event('resize'));
+    try { if (lenis) lenis.resize(); } catch(e){}
+  }
+  new MutationObserver(function(){ if (marca.style.display && marca.style.display !== 'none') liberar(); })
+    .observe(marca, {attributes:true, attributeFilter:['style']});
+  var player = document.querySelector('vturb-smartplayer');
+  player.addEventListener('player:ready', function(){
+    if (typeof player.displayHiddenElements === 'function') player.displayHiddenElements(DELAY_SEGUNDOS, ['#libera'], {persist:true});
+    else liberar();
+  });
+  window.addEventListener('load', function(){ setTimeout(function(){ if (!customElements.get('vturb-smartplayer')) liberar(); }, 8000); });
+})();
+</script>
 
 <footer>
   <div class="wrap foot">
